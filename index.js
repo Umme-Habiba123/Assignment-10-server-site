@@ -51,7 +51,7 @@ async function run() {
         .sort({ deadline: 1 })
         .limit(6)
         .toArray();
-      res.send(result);
+      res.send(result)
     });
 
     app.post("/tasks", async (req, res) => {
