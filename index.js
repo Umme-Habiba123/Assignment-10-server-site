@@ -75,7 +75,7 @@ async function run() {
         filter,
         updatedDoc,
         options
-      );
+      )
 
       res.send(result);
     });
@@ -88,7 +88,7 @@ async function run() {
       { _id: new ObjectId(id) },
       { $inc: { bid: 1 } },
       { returnDocument: "after" }
-    );
+    )
     res.send(result.value);
 
     })
