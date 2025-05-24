@@ -43,6 +43,13 @@ async function run() {
       const result=await tasksCollection.findOne(query)
       res.send(result)
     });
+ 
+    // features task------
+    app.get('/featured-tasks', async(req,res)=>{
+      const result=await tasksCollection.find().sort({deadline: 1}).limit(6).toArray()
+      res.send(result)
+    })
+
 
     app.post("/tasks", async (req, res) => {
       const addTask = req.body;
@@ -53,12 +60,14 @@ async function run() {
     // update----
     app.put('/tasks/:id', async(req,res)=>{
       const id = req.params.id
+      console.log(id)
       const filter={_id: new ObjectId(id)}
       const options ={upsert : true}
       const updatedTask=req.body
       const updatedDoc={
         $set: updatedTask
       }
+      console.log(updatedDoc)
       const result=await tasksCollection.updateOne(filter, updatedDoc, options)
 
       res.send(result)
