@@ -40,16 +40,19 @@ async function run() {
     app.get("/tasks/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
-      const result=await tasksCollection.findOne(query)
-      res.send(result)
+      const result = await tasksCollection.findOne(query);
+      res.send(result);
     });
- 
-    // features task------
-    app.get('/featured-tasks', async(req,res)=>{
-      const result=await tasksCollection.find().sort({deadline: 1}).limit(6).toArray()
-      res.send(result)
-    })
 
+    // features task------
+    app.get("/featured-tasks", async (req, res) => {
+      const result = await tasksCollection
+        .find()
+        .sort({ deadline: 1 })
+        .limit(6)
+        .toArray();
+      res.send(result);
+    });
 
     app.post("/tasks", async (req, res) => {
       const addTask = req.body;
@@ -58,27 +61,45 @@ async function run() {
     });
 
     // update----
-    app.put('/tasks/:id', async(req,res)=>{
-      const id = req.params.id
+    app.put("/tasks/:id", async (req, res) => {
+      const id = req.params.id;
+      console.log(id);
+      const filter = { _id: new ObjectId(id) };
+      const options = { upsert: true };
+      const updatedTask = req.body;
+      const updatedDoc = {
+        $set: updatedTask,
+      };
+      console.log(updatedDoc);
+      const result = await tasksCollection.updateOne(
+        filter,
+        updatedDoc,
+        options
+      );
+
+      res.send(result);
+    });
+
+    // addd--------
+    app.patch('/tasks/bid/:id',async(req, res)=>{
+      const {id}=req.params
       console.log(id)
-      const filter={_id: new ObjectId(id)}
-      const options ={upsert : true}
-      const updatedTask=req.body
-      const updatedDoc={
-        $set: updatedTask
-      }
-      console.log(updatedDoc)
-      const result=await tasksCollection.updateOne(filter, updatedDoc, options)
+        const result = await tasksCollection.findOneAndUpdate(
+      { _id: new ObjectId(id) },
+      { $inc: { bid: 1 } },
+      { returnDocument: "after" }
+    );
+    res.send(result.value);
 
-      res.send(result)
     })
+   
 
-    app.delete('/tasks/:id',async(req,res)=>{
-       const id=req.params.id
-       const query= {_id: new ObjectId(id)}
-       const result=await tasksCollection.deleteOne(query)
-       res.send(result)
-    })
+    app.delete("/tasks/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await tasksCollection.deleteOne(query);
+      res.send(result);
+    });
 
     // Send a ping to confirm a successful  connection
     await client.db("admin").command({ ping: 1 });
